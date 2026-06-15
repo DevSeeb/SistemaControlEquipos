@@ -299,3 +299,232 @@ void buscarequipocodigo(){
 
     printf("Responsable: %s\n", equipos[posicion].responsable);
 }
+
+void modificarequipo(){
+
+    int codigo;
+    int posicion;
+    int valido;
+    float precio;
+
+    printf("\nIngrese el codigo del equipo que desea modificar: ");
+
+    valido = scanf("%d", &codigo);
+
+    while(getchar() != '\n');
+
+    if(valido != 1){
+
+        printf("\nSolo se permiten numeros.\n");
+        return;
+    }
+
+    posicion = buscarequipo(codigo);
+
+    if(posicion == -1){
+
+        printf("\nEquipo no encontrado.\n");
+        return;
+    }
+
+    printf("\n***---MODIFICAR EQUIPO---***\n");
+
+    do{
+
+        printf("Ingrese el nuevo nombre del equipo: ");
+        fgets(equipos[posicion].nombre, sizeof(equipos[posicion].nombre), stdin);
+
+        equipos[posicion].nombre[strcspn(equipos[posicion].nombre, "\n")] = '\0';
+
+        if(strlen(equipos[posicion].nombre) == 0){
+
+            printf("El nombre no puede estar vacio.\n");
+        }
+
+    }while(strlen(equipos[posicion].nombre) == 0);
+
+    do{
+
+        printf("Ingrese la nueva marca del equipo: ");
+        fgets(equipos[posicion].marca, sizeof(equipos[posicion].marca), stdin);
+
+        equipos[posicion].marca[strcspn(equipos[posicion].marca, "\n")] = '\0';
+
+        if(strlen(equipos[posicion].marca) == 0){
+
+            printf("La marca no puede estar vacia.\n");
+        }
+
+    }while(strlen(equipos[posicion].marca) == 0);
+
+    do{
+
+        printf("Ingrese el nuevo precio del equipo Q.: ");
+        valido = scanf("%f", &precio);
+
+        while(getchar() != '\n');
+
+        if(valido != 1){
+
+            printf("Solo se permiten numeros.\n");
+            precio = -1;
+        }
+
+        else if(precio <= 0){
+
+            printf("El precio debe ser mayor que 0.\n");
+        }
+
+    }while(precio <= 0);
+
+    equipos[posicion].precio = precio;
+
+    do{
+
+        printf("Ingrese el nuevo estado del equipo: ");
+        fgets(equipos[posicion].estado, sizeof(equipos[posicion].estado), stdin);
+
+        equipos[posicion].estado[strcspn(equipos[posicion].estado, "\n")] = '\0';
+
+        if(strlen(equipos[posicion].estado) == 0){
+
+            printf("El estado no puede estar vacio.\n");
+        }
+
+    }while(strlen(equipos[posicion].estado) == 0);
+
+    do{
+
+        printf("Ingrese el nuevo responsable asignado: ");
+        fgets(equipos[posicion].responsable, sizeof(equipos[posicion].responsable), stdin);
+
+        equipos[posicion].responsable[strcspn(equipos[posicion].responsable, "\n")] = '\0';
+
+        if(strlen(equipos[posicion].responsable) == 0){
+
+            printf("El responsable no puede estar vacio.\n");
+        }
+
+    }while(strlen(equipos[posicion].responsable) == 0);
+
+    guardararchivo();
+
+    printf("\nEquipo modificado correctamente.\n");
+}
+
+void eliminarequipo(){
+
+    int codigo;
+    int posicion;
+    int valido;
+
+    printf("\nIngrese el codigo del equipo que desea eliminar: ");
+
+    valido = scanf("%d", &codigo);
+
+    while(getchar() != '\n');
+
+    if(valido != 1){
+
+        printf("\nSolo se permiten numeros.\n");
+        return;
+    }
+
+    posicion = buscarequipo(codigo);
+
+    if(posicion == -1){
+
+        printf("\nEquipo no encontrado.\n");
+        return;
+    }
+
+    for(int i = posicion; i < totalequipos - 1; i++){
+
+        equipos[i] = equipos[i + 1];
+    }
+
+    totalequipos--;
+
+    equipos = realloc(equipos, totalequipos * sizeof(struct Equipo));
+
+    guardararchivo();
+
+    printf("\nEquipo eliminado correctamente.\n");
+}
+
+int buscarequipo(int codigo){
+
+    for(int i = 0; i < totalequipos; i++){
+
+        if(equipos[i].codigo == codigo){
+
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+void guardararchivo(){
+
+    FILE *archivo;
+
+    archivo = fopen("equipos.txt", "w");
+
+    if(archivo == NULL){
+
+        printf("\nError al guardar el archivo.\n");
+        return;
+    }
+
+    for(int i = 0; i < totalequipos; i++){
+
+        fprintf(archivo, "%d|%s|%s|%.2f|%s|%s\n",
+                equipos[i].codigo,
+                equipos[i].nombre,
+                equipos[i].marca,
+                equipos[i].precio,
+                equipos[i].estado,
+                equipos[i].responsable);
+    }
+
+    fclose(archivo);
+}
+
+void cargararchivo(){
+
+    FILE *archivo;
+
+    archivo = fopen("equipos.txt", "r");
+
+    if(archivo == NULL){
+
+        return;
+    }
+
+    struct Equipo temporal;
+
+    while(fscanf(archivo,
+                 "%d|%49[^|]|%49[^|]|%f|%29[^|]|%49[^\n]\n",
+                 &temporal.codigo,
+                 temporal.nombre,
+                 temporal.marca,
+                 &temporal.precio,
+                 temporal.estado,
+                 temporal.responsable) == 6){
+
+        equipos = realloc(equipos, (totalequipos + 1) * sizeof(struct Equipo));
+
+        if(equipos == NULL){
+
+            fclose(archivo);
+            return;
+        }
+
+        equipos[totalequipos] = temporal;
+
+        totalequipos++;
+    }
+
+    fclose(archivo);
+}

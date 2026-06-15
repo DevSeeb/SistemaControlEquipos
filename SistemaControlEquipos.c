@@ -451,3 +451,80 @@ void eliminarequipo(){
 
     printf("\nEquipo eliminado correctamente.\n");
 }
+
+int buscarequipo(int codigo){
+
+    for(int i = 0; i < totalequipos; i++){
+
+        if(equipos[i].codigo == codigo){
+
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+void guardararchivo(){
+
+    FILE *archivo;
+
+    archivo = fopen("equipos.txt", "w");
+
+    if(archivo == NULL){
+
+        printf("\nError al guardar el archivo.\n");
+        return;
+    }
+
+    for(int i = 0; i < totalequipos; i++){
+
+        fprintf(archivo, "%d|%s|%s|%.2f|%s|%s\n",
+                equipos[i].codigo,
+                equipos[i].nombre,
+                equipos[i].marca,
+                equipos[i].precio,
+                equipos[i].estado,
+                equipos[i].responsable);
+    }
+
+    fclose(archivo);
+}
+
+void cargararchivo(){
+
+    FILE *archivo;
+
+    archivo = fopen("equipos.txt", "r");
+
+    if(archivo == NULL){
+
+        return;
+    }
+
+    struct Equipo temporal;
+
+    while(fscanf(archivo,
+                 "%d|%49[^|]|%49[^|]|%f|%29[^|]|%49[^\n]\n",
+                 &temporal.codigo,
+                 temporal.nombre,
+                 temporal.marca,
+                 &temporal.precio,
+                 temporal.estado,
+                 temporal.responsable) == 6){
+
+        equipos = realloc(equipos, (totalequipos + 1) * sizeof(struct Equipo));
+
+        if(equipos == NULL){
+
+            fclose(archivo);
+            return;
+        }
+
+        equipos[totalequipos] = temporal;
+
+        totalequipos++;
+    }
+
+    fclose(archivo);
+}
